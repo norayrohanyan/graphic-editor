@@ -119,3 +119,36 @@ export const PrimaryBtn = styled.button`
     background: ${({ theme }) => theme.colors.accentHover};
   }
 `;
+
+export const DropdownWrap = styled.div`
+  position: relative;
+`;
+
+export const Menu = styled.div`
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 140px;
+  padding: 6px;
+  background: ${({ theme }) => theme.colors.bgSurface};
+  border: 1px solid ${({ theme }) => theme.colors.border};
+  border-radius: ${({ theme }) => theme.radii.md};
+  box-shadow: ${({ theme }) => theme.shadows.md};
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 100;
+`;
+
+export const MenuItem = styled.button`
+  padding: 8px 12px;
+  text-align: left;
+  border-radius: ${({ theme }) => theme.radii.sm};
+  font-size: 13px;
+  color: ${({ theme }) => theme.colors.text};
+  transition: background 0.1s;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.bgSurfaceHover};
+  }
+`;

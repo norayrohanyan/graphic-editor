@@ -12,6 +12,7 @@ export function ArtboardLayer() {
 
   return (
     <S.Artboard
+      data-artboard="canvas"
       style={{ width: artboard.width, height: artboard.height }}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) selectElement(null);
