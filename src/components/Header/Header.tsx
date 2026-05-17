@@ -32,7 +32,7 @@ export function Header() {
       <S.Left>
         <S.Logo>
           <S.LogoMark>G</S.LogoMark>
-          <S.LogoText>Graphic Maker</S.LogoText>
+          <S.LogoText>Graphic Editor</S.LogoText>
         </S.Logo>
       </S.Left>
 

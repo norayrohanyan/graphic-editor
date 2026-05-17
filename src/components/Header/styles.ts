@@ -45,7 +45,7 @@ export const LogoMark = styled.span`
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.accent} 0%, #a855f7 100%);
+  background: linear-gradient(135deg, ${({ theme }) => theme.colors.accent} 0%, #3b82f6 100%);
   color: white;
   display: grid;
   place-items: center;

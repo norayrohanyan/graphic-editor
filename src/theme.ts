@@ -13,9 +13,9 @@ export const theme = {
     textMuted: '#6b7280',
     textFaint: '#9ca3af',
 
-    accent: '#7c3aed',
-    accentHover: '#6d28d9',
-    accentSoft: '#ede9fe',
+    accent: '#4f46e5',
+    accentHover: '#4338ca',
+    accentSoft: '#eef2ff',
   },
   shadows: {
     sm: '0 1px 2px rgba(0, 0, 0, 0.04)',
