@@ -16,6 +16,8 @@ export type BaseElement = {
   height: number;
   rotation: number; // degrees
   opacity: number; // 0 to 1
+  hidden: boolean;
+  locked: boolean;
 };
 
 export type RectElement = BaseElement & {

@@ -37,6 +37,7 @@ type EditorState = {
   selectElement: (id: Id | null) => void;
   updateElement: (id: Id, patch: ElementPatch) => void;
   deleteElement: (id: Id) => void;
+  reorderElement: (id: Id, toIndex: number) => void;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -101,6 +102,18 @@ export const useEditor = create<EditorState>((set, get) => ({
       selectedId: selectedId === id ? null : selectedId,
     });
   },
+
+  reorderElement: (id, toIndex) => {
+    const { elements } = get();
+    const from = elements.findIndex((el) => el.id === id);
+    if (from === -1) return;
+    const target = Math.max(0, Math.min(elements.length - 1, toIndex));
+    if (from === target) return;
+    const next = elements.slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(target, 0, moved);
+    set({ elements: next });
+  },
 }));
 
 function buildElement(
@@ -124,6 +137,8 @@ function buildElement(
         height: size.h,
         rotation: 0,
         opacity: 1,
+        hidden: false,
+        locked: false,
         fill: '#7c3aed',
         cornerRadius: 0,
       };
@@ -138,6 +153,8 @@ function buildElement(
         height: size.h,
         rotation: 0,
         opacity: 1,
+        hidden: false,
+        locked: false,
         fill: '#f59e0b',
       };
     }
@@ -151,6 +168,8 @@ function buildElement(
         height: size.h,
         rotation: 0,
         opacity: 1,
+        hidden: false,
+        locked: false,
         text: 'Your text',
         fontSize: 32,
         fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',

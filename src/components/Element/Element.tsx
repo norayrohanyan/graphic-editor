@@ -27,12 +27,15 @@ export function Element({ id }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   if (!el) return null;
+  // Hidden elements don't render at all.
+  if (el.hidden) return null;
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
     e.stopPropagation();
-    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     selectElement(id);
+    if (el.locked) return;
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragStart.current = {
       pointerX: e.clientX,
       pointerY: e.clientY,
@@ -84,7 +87,7 @@ export function Element({ id }: Props) {
       {el.kind === ELEMENT_KIND.RECT && <RectContent el={el} />}
       {el.kind === ELEMENT_KIND.CIRCLE && <CircleContent el={el} />}
       {el.kind === ELEMENT_KIND.TEXT && <TextContent el={el} />}
-      {selected && <Handles id={el.id} wrapperRef={wrapperRef} />}
+      {selected && !el.locked && <Handles id={el.id} wrapperRef={wrapperRef} />}
     </S.Wrapper>
   );
 }

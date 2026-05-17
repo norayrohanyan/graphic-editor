@@ -7,18 +7,36 @@ export const Panel = styled.aside`
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  overflow-y: auto;
+  min-height: 0;
 `;
 
-export const SectionHeader = styled.header`
-  padding: 14px 16px;
+export const Tabs = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid ${({ theme }) => theme.colors.border};
   flex-shrink: 0;
 `;
 
-export const Title = styled.h3`
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: ${({ theme }) => theme.colors.text};
+export const Tab = styled.button<{ $active: boolean }>`
+  padding: 12px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: ${({ $active, theme }) =>
+    $active ? theme.colors.text : theme.colors.textMuted};
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid
+    ${({ $active, theme }) => ($active ? theme.colors.accent : 'transparent')};
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover {
+    color: ${({ theme }) => theme.colors.text};
+  }
+`;
+
+export const TabBody = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
 `;
