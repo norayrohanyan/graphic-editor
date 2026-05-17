@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useEditor } from '../../../../../store/editorStore';
 import { ELEMENT_KIND, type Id } from '../../../../../types';
@@ -14,43 +15,49 @@ export function Thumb({ id }: Props) {
       if (!el) return null;
       return {
         kind: el.kind,
-        width: el.width,
-        height: el.height,
         fill: el.kind === ELEMENT_KIND.IMAGE ? null : el.fill,
         src: el.kind === ELEMENT_KIND.IMAGE ? el.src : null,
-        cornerRadius: el.kind === ELEMENT_KIND.RECT ? el.cornerRadius : 0,
         fontWeight: el.kind === ELEMENT_KIND.TEXT ? el.fontWeight : 400,
       };
     }),
   );
 
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const apply = () => {
+      const el = useEditor.getState().elements.find((e) => e.id === id);
+      const inner = boxRef.current?.firstElementChild as HTMLElement | undefined;
+      if (!el || !inner) return;
+      // Text thumb shows fixed — no per-element sizing.
+      if (el.kind === ELEMENT_KIND.TEXT) return;
+
+      const scale = Math.min(THUMB_INNER / el.width, THUMB_INNER / el.height);
+      const w = Math.max(2, el.width * scale);
+      const h = Math.max(2, el.height * scale);
+      inner.style.width = `${w}px`;
+      inner.style.height = `${h}px`;
+      if (el.kind === ELEMENT_KIND.RECT) {
+        inner.style.borderRadius = `${el.cornerRadius * scale}px`;
+      }
+    };
+    apply();
+    return useEditor.subscribe((state, prev) => {
+      const a = state.elements.find((e) => e.id === id);
+      const b = prev.elements.find((e) => e.id === id);
+      if (a !== b) apply();
+    });
+  }, [id, visual?.kind]);
+
   if (!visual) return null;
 
-  const scale = Math.min(THUMB_INNER / visual.width, THUMB_INNER / visual.height);
-  const w = Math.max(2, visual.width * scale);
-  const h = Math.max(2, visual.height * scale);
-
   return (
-    <S.Box>
+    <S.Box ref={boxRef}>
       {visual.kind === ELEMENT_KIND.RECT && (
-        <div
-          style={{
-            width: w,
-            height: h,
-            background: visual.fill ?? undefined,
-            borderRadius: visual.cornerRadius * scale,
-          }}
-        />
+        <div style={{ background: visual.fill ?? undefined }} />
       )}
       {visual.kind === ELEMENT_KIND.CIRCLE && (
-        <div
-          style={{
-            width: w,
-            height: h,
-            background: visual.fill ?? undefined,
-            borderRadius: '50%',
-          }}
-        />
+        <div style={{ background: visual.fill ?? undefined, borderRadius: '50%' }} />
       )}
       {visual.kind === ELEMENT_KIND.TEXT && (
         <span
@@ -62,14 +69,14 @@ export function Thumb({ id }: Props) {
             letterSpacing: -0.3,
           }}
         >
-          Aa
+          T
         </span>
       )}
       {visual.kind === ELEMENT_KIND.IMAGE && visual.src && (
         <img
           src={visual.src}
           alt=""
-          style={{ width: w, height: h, objectFit: 'cover', borderRadius: 2 }}
+          style={{ objectFit: 'cover', borderRadius: 2 }}
         />
       )}
     </S.Box>

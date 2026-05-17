@@ -9,8 +9,8 @@ const WHEEL_OPTS: AddEventListenerOptions = { passive: false };
 
 export function CanvasArea() {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const zoom = useEditor((s) => s.zoom);
-  const pan = useEditor((s) => s.pan);
+  const transformRef = useRef<HTMLDivElement>(null);
+
   const artboard = useEditor((s) => s.artboard);
   const setPan = useEditor((s) => s.setPan);
   const zoomIn = useEditor((s) => s.zoomIn);
@@ -23,6 +23,22 @@ export function CanvasArea() {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [panning, setPanning] = useState(false);
   const panStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const apply = (zoom: number, pan: { x: number; y: number }) => {
+      const el = transformRef.current;
+      if (el) {
+        el.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`;
+      }
+    };
+    const initial = useEditor.getState();
+    apply(initial.zoom, initial.pan);
+    return useEditor.subscribe((state, prev) => {
+      if (state.zoom !== prev.zoom || state.pan !== prev.pan) {
+        apply(state.zoom, state.pan);
+      }
+    });
+  }, []);
 
   // Center the artboard once the viewport has measurable size.
   useLayoutEffect(() => {
@@ -58,7 +74,6 @@ export function CanvasArea() {
       resetView();
     }
     if (e.key === 'Delete' || e.key === 'Backspace') {
-      // Read selection at trigger time so we don't subscribe to it.
       const sel = useEditor.getState().selectedId;
       if (sel) {
         e.preventDefault();
@@ -111,6 +126,7 @@ export function CanvasArea() {
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setPanning(true);
+    const { pan } = useEditor.getState();
     panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
   };
 
@@ -145,11 +161,7 @@ export function CanvasArea() {
         onPointerUp={endPan}
         onPointerCancel={endPan}
       >
-        <S.TransformLayer
-          style={{
-            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-          }}
-        >
+        <S.TransformLayer ref={transformRef}>
           <ArtboardLayer />
         </S.TransformLayer>
       </S.Viewport>

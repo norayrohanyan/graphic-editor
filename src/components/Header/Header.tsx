@@ -34,7 +34,6 @@ export function Header() {
           <S.LogoMark>G</S.LogoMark>
           <S.LogoText>Graphic Maker</S.LogoText>
         </S.Logo>
-        <S.FileNameBtn title="Rename">Untitled design</S.FileNameBtn>
       </S.Left>
 
       <S.Center>
@@ -53,7 +52,6 @@ export function Header() {
       </S.Center>
 
       <S.Right>
-        <S.GhostBtn>Share</S.GhostBtn>
         <S.DropdownWrap ref={dropdownRef}>
           <S.PrimaryBtn onClick={() => setMenuOpen((v) => !v)}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

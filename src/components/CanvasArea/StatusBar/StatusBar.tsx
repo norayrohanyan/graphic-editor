@@ -2,7 +2,6 @@ import { useEditor } from '../../../store/editorStore';
 import * as S from './styles';
 
 export function StatusBar() {
-  const zoom = useEditor((s) => s.zoom);
   const artboard = useEditor((s) => s.artboard);
   const zoomIn = useEditor((s) => s.zoomIn);
   const zoomOut = useEditor((s) => s.zoomOut);
@@ -20,13 +19,20 @@ export function StatusBar() {
         <S.ZoomBtn title="Zoom out (⌘−)" onClick={zoomOut}>
           −
         </S.ZoomBtn>
-        <S.ZoomValue title="Fit (⌘0)" onClick={resetView}>
-          {Math.round(zoom * 100)}%
-        </S.ZoomValue>
+        <ZoomPercent onClick={resetView} />
         <S.ZoomBtn title="Zoom in (⌘+)" onClick={zoomIn}>
           +
         </S.ZoomBtn>
       </S.Zoom>
     </S.Bar>
+  );
+}
+
+function ZoomPercent({ onClick }: { onClick: () => void }) {
+  const zoom = useEditor((s) => s.zoom);
+  return (
+    <S.ZoomValue title="Fit (⌘0)" onClick={onClick}>
+      {Math.round(zoom * 100)}%
+    </S.ZoomValue>
   );
 }

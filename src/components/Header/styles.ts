@@ -57,19 +57,6 @@ export const LogoText = styled.span`
   font-size: 15px;
 `;
 
-export const FileNameBtn = styled.button`
-  font-size: 14px;
-  color: ${({ theme }) => theme.colors.textMuted};
-  padding: 6px 10px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  transition: background 0.15s;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.bgSurfaceHover};
-    color: ${({ theme }) => theme.colors.text};
-  }
-`;
-
 export const IconBtn = styled.button`
   width: 32px;
   height: 32px;
@@ -87,19 +74,6 @@ export const IconBtn = styled.button`
   &:disabled {
     opacity: 0.4;
     cursor: default;
-  }
-`;
-
-export const GhostBtn = styled.button`
-  padding: 8px 14px;
-  border-radius: ${({ theme }) => theme.radii.sm};
-  font-size: 13px;
-  font-weight: 500;
-  color: ${({ theme }) => theme.colors.text};
-  transition: background 0.15s;
-
-  &:hover {
-    background: ${({ theme }) => theme.colors.bgSurfaceHover};
   }
 `;
 
