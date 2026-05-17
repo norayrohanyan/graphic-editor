@@ -51,6 +51,7 @@ type EditorState = {
   updateElement: (id: Id, patch: ElementPatch) => void;
   deleteElement: (id: Id) => void;
   reorderElement: (id: Id, toIndex: number) => void;
+  loadDocument: (artboard: { width: number; height: number }, elements: CanvasElement[]) => void;
 
   // History actions
   beginTransaction: () => void;
@@ -196,6 +197,20 @@ export const useEditor = create<EditorState>((set, get) => ({
     set({
       ...maybeSnapshot(get),
       elements: next,
+    });
+  },
+
+  // Replace the whole document: artboard dimensions, elements, view.
+  // Used to apply a template. Snapshots history once so a single ⌘Z restores
+  // whatever was on the canvas before.
+  loadDocument: (artboard, elements) => {
+    set({
+      ...maybeSnapshot(get),
+      artboard,
+      elements,
+      selectedId: null,
+      zoom: 1,
+      pan: centeredPanForArtboard(artboard),
     });
   },
 
