@@ -3,6 +3,7 @@ import { ShapesPanel } from './panels/ShapesPanel/ShapesPanel';
 import { TextPanel } from './panels/TextPanel/TextPanel';
 import { UploadsPanel } from './panels/UploadsPanel/UploadsPanel';
 import { TemplatesPanel } from './panels/TemplatesPanel/TemplatesPanel';
+import { ElementsPanel } from './panels/ElementsPanel/ElementsPanel';
 import * as S from './styles';
 
 const TOOL = {
@@ -22,7 +23,6 @@ type ToolDef = {
   panel: React.ReactNode;
 };
 
-const ElementsPanel = () => <S.Placeholder>Drag elements onto the canvas.</S.Placeholder>;
 
 const tools: ToolDef[] = [
   {
