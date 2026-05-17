@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { txFocusProps } from '../../../../store/transactions';
 import * as S from './styles';
 
 const SWATCHES = [
@@ -77,8 +78,16 @@ export function ColorField({ label, value, onChange }: Props) {
     <S.FieldLabel>
       {label}
       <Row>
-        <NativePicker value={value} onChange={(e) => onChange(e.target.value)} />
-        <HexInput value={value} onChange={(e) => onChange(e.target.value)} />
+        <NativePicker
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          {...txFocusProps}
+        />
+        <HexInput
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          {...txFocusProps}
+        />
       </Row>
       <SwatchRow>
         {SWATCHES.map((c) => (

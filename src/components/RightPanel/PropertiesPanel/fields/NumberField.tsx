@@ -1,3 +1,4 @@
+import { txFocusProps } from '../../../../store/transactions';
 import * as S from './styles';
 
 type Props = {
@@ -23,6 +24,7 @@ export function NumberField({ label, value, onChange, step = 1, min, max }: Prop
           const next = Number(e.target.value);
           if (!Number.isNaN(next)) onChange(next);
         }}
+        {...txFocusProps}
       />
     </S.FieldLabel>
   );

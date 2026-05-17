@@ -1,4 +1,5 @@
 import styled from 'styled-components';
+import { txFocusProps, txPointerProps } from '../../../../store/transactions';
 import * as S from './styles';
 
 const Row = styled.div`
@@ -41,6 +42,8 @@ export function SliderField({ label, value, onChange, min = 0, max = 100, step =
           max={max}
           step={step}
           onChange={(e) => onChange(Number(e.target.value))}
+          {...txFocusProps}
+          {...txPointerProps}
         />
         <Value>
           {Math.round(value)}

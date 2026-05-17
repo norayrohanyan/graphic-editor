@@ -68,6 +68,14 @@ export function CanvasArea() {
     if (e.key === 'Escape') {
       if (useEditor.getState().selectedId) selectElement(null);
     }
+    if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ' && !e.shiftKey) {
+      e.preventDefault();
+      useEditor.getState().undo();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.code === 'KeyZ' && e.shiftKey) {
+      e.preventDefault();
+      useEditor.getState().redo();
+    }
   });
 
   useDomEvent<KeyboardEvent>('keyup', (e) => {

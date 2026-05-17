@@ -1,6 +1,12 @@
+import { useEditor } from '../../store/editorStore';
 import * as S from './styles';
 
 export function Header() {
+  const canUndo = useEditor((s) => s.past.length > 0);
+  const canRedo = useEditor((s) => s.future.length > 0);
+  const undo = useEditor((s) => s.undo);
+  const redo = useEditor((s) => s.redo);
+
   return (
     <S.Bar>
       <S.Left>
@@ -12,13 +18,13 @@ export function Header() {
       </S.Left>
 
       <S.Center>
-        <S.IconBtn title="Undo (⌘Z)" disabled>
+        <S.IconBtn title="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 14L4 9l5-5" />
             <path d="M4 9h11a5 5 0 0 1 0 10h-4" />
           </svg>
         </S.IconBtn>
-        <S.IconBtn title="Redo (⌘⇧Z)" disabled>
+        <S.IconBtn title="Redo (⌘⇧Z)" disabled={!canRedo} onClick={redo}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 14l5-5-5-5" />
             <path d="M20 9H9a5 5 0 0 0 0 10h4" />

@@ -1,5 +1,6 @@
 import { memo, useRef, type RefObject } from 'react';
 import { useEditor } from '../../../store/editorStore';
+import { tx } from '../../../store/transactions';
 import type { Id } from '../../../types';
 import * as S from './styles';
 import { applyResize, endDrag, rad2deg, type Bounds, type ResizeDir } from './utils';
@@ -52,6 +53,7 @@ function HandlesBase({ id, wrapperRef }: Props) {
     e.stopPropagation();
     const el = useEditor.getState().elements.find((x) => x.id === id);
     if (!el) return;
+    tx.begin();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     resizeStart.current = {
       dir,
@@ -81,6 +83,7 @@ function HandlesBase({ id, wrapperRef }: Props) {
     if (!el) return;
     const center = wrapperCenter();
     if (!center) return;
+    tx.begin();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     rotateStart.current = {
       startAngleDeg: rad2deg(Math.atan2(e.clientY - center.cy, e.clientX - center.cx)),
@@ -99,8 +102,16 @@ function HandlesBase({ id, wrapperRef }: Props) {
     });
   };
 
-  const endResize = (e: React.PointerEvent) => endDrag(resizeStart, e);
-  const endRotate = (e: React.PointerEvent) => endDrag(rotateStart, e);
+  const endResize = (e: React.PointerEvent) => {
+    if (!resizeStart.current) return;
+    endDrag(resizeStart, e);
+    tx.end();
+  };
+  const endRotate = (e: React.PointerEvent) => {
+    if (!rotateStart.current) return;
+    endDrag(rotateStart, e);
+    tx.end();
+  };
 
   return (
     <>

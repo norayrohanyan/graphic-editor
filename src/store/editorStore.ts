@@ -12,6 +12,7 @@ import {
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
 const ZOOM_STEP = 1.2;
+const MAX_HISTORY = 50;
 
 type Point = { x: number; y: number };
 type ElementPatch = Partial<
@@ -20,12 +21,22 @@ type ElementPatch = Partial<
     Omit<TextElement, 'id' | 'kind'>
 >;
 
+type Snapshot = {
+  elements: CanvasElement[];
+  selectedId: Id | null;
+};
+
 type EditorState = {
   zoom: number;
   pan: Point;
   artboard: { width: number; height: number };
   elements: CanvasElement[];
   selectedId: Id | null;
+
+  // History
+  past: Snapshot[];
+  future: Snapshot[];
+  inTransaction: boolean;
 
   setZoom: (zoom: number) => void;
   setPan: (pan: Point) => void;
@@ -38,10 +49,35 @@ type EditorState = {
   updateElement: (id: Id, patch: ElementPatch) => void;
   deleteElement: (id: Id) => void;
   reorderElement: (id: Id, toIndex: number) => void;
+
+  // History actions
+  beginTransaction: () => void;
+  endTransaction: () => void;
+  undo: () => void;
+  redo: () => void;
 };
 
 const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n));
+
+let transactionDirty = false;
+
+function snapshot(get: () => EditorState) {
+  const { elements, selectedId, past } = get();
+  const trimmed = past.length >= MAX_HISTORY ? past.slice(1) : past;
+  return {
+    past: [...trimmed, { elements, selectedId }],
+    future: [] as Snapshot[],
+  };
+}
+
+function maybeSnapshot(get: () => EditorState) {
+  const { inTransaction } = get();
+  if (!inTransaction) return snapshot(get);
+  if (transactionDirty) return {};
+  transactionDirty = true;
+  return snapshot(get);
+}
 
 export const useEditor = create<EditorState>((set, get) => ({
   zoom: 1,
@@ -49,6 +85,10 @@ export const useEditor = create<EditorState>((set, get) => ({
   artboard: { width: 800, height: 600 },
   elements: [],
   selectedId: null,
+
+  past: [],
+  future: [],
+  inTransaction: false,
 
   setZoom: (zoom) => set({ zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) }),
   setPan: (pan) => set({ pan }),
@@ -82,13 +122,18 @@ export const useEditor = create<EditorState>((set, get) => ({
   addElement: (kind) => {
     const { artboard, elements } = get();
     const el = buildElement(kind, artboard);
-    set({ elements: [...elements, el], selectedId: el.id });
+    set({
+      ...maybeSnapshot(get),
+      elements: [...elements, el],
+      selectedId: el.id,
+    });
   },
 
   selectElement: (id) => set({ selectedId: id }),
 
   updateElement: (id, patch) => {
     set({
+      ...maybeSnapshot(get),
       elements: get().elements.map((el) =>
         el.id === id ? { ...el, ...patch } : el,
       ),
@@ -98,6 +143,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   deleteElement: (id) => {
     const { elements, selectedId } = get();
     set({
+      ...maybeSnapshot(get),
       elements: elements.filter((el) => el.id !== id),
       selectedId: selectedId === id ? null : selectedId,
     });
@@ -112,7 +158,46 @@ export const useEditor = create<EditorState>((set, get) => ({
     const next = elements.slice();
     const [moved] = next.splice(from, 1);
     next.splice(target, 0, moved);
-    set({ elements: next });
+    set({
+      ...maybeSnapshot(get),
+      elements: next,
+    });
+  },
+
+  // ── History ────────────────────────────────────────────────────────────
+  beginTransaction: () => {
+    if (get().inTransaction) return;
+    transactionDirty = false;
+    set({ inTransaction: true });
+  },
+
+  endTransaction: () => {
+    transactionDirty = false;
+    set({ inTransaction: false });
+  },
+
+  undo: () => {
+    const { past, future, elements, selectedId } = get();
+    if (past.length === 0) return;
+    const previous = past[past.length - 1];
+    set({
+      past: past.slice(0, -1),
+      future: [...future, { elements, selectedId }],
+      elements: previous.elements,
+      selectedId: previous.selectedId,
+    });
+  },
+
+  redo: () => {
+    const { past, future, elements, selectedId } = get();
+    if (future.length === 0) return;
+    const next = future[future.length - 1];
+    set({
+      past: [...past, { elements, selectedId }],
+      future: future.slice(0, -1),
+      elements: next.elements,
+      selectedId: next.selectedId,
+    });
   },
 }));
 

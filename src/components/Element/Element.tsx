@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useEditor } from '../../store/editorStore';
+import { tx } from '../../store/transactions';
 import { ELEMENT_KIND, type Id } from '../../types';
 import { RectContent } from './RectContent/RectContent';
 import { CircleContent } from './CircleContent/CircleContent';
@@ -35,6 +36,7 @@ export function Element({ id }: Props) {
     e.stopPropagation();
     selectElement(id);
     if (el.locked) return;
+    tx.begin();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     dragStart.current = {
       pointerX: e.clientX,
@@ -58,6 +60,7 @@ export function Element({ id }: Props) {
   const endDrag = (e: React.PointerEvent) => {
     if (!dragStart.current) return;
     dragStart.current = null;
+    tx.end();
     try {
       (e.target as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {

@@ -1,4 +1,5 @@
 import { useEditor } from '../../../store/editorStore';
+import { txFocusProps } from '../../../store/transactions';
 import { ELEMENT_KIND, type Id, type TextElement } from '../../../types';
 import { SegmentedField } from './fields/SegmentedField';
 import * as S from './styles';
@@ -49,6 +50,7 @@ function TextContentControl({ id }: Props) {
       <F.Textarea
         value={text}
         onChange={(e) => updateElement(id, { text: e.target.value })}
+        {...txFocusProps}
       />
     </F.FieldLabel>
   );
