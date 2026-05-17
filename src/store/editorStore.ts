@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ELEMENT_KIND, type CanvasElement, type ElementKind } from '../types';
+import { ELEMENT_KIND, type CanvasElement, type ElementKind, type Id } from '../types';
 
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
@@ -12,6 +12,7 @@ type EditorState = {
   pan: Point;
   artboard: { width: number; height: number };
   elements: CanvasElement[];
+  selectedId: Id | null;
 
   setZoom: (zoom: number) => void;
   setPan: (pan: Point) => void;
@@ -20,6 +21,9 @@ type EditorState = {
   resetView: () => void;
   zoomAt: (multiplier: number, pivot: Point) => void;
   addElement: (kind: ElementKind) => void;
+  selectElement: (id: Id | null) => void;
+  setElementPosition: (id: Id, x: number, y: number) => void;
+  deleteElement: (id: Id) => void;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -30,6 +34,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   pan: { x: 0, y: 0 },
   artboard: { width: 800, height: 600 },
   elements: [],
+  selectedId: null,
 
   setZoom: (zoom) => set({ zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) }),
   setPan: (pan) => set({ pan }),
@@ -63,7 +68,25 @@ export const useEditor = create<EditorState>((set, get) => ({
   addElement: (kind) => {
     const { artboard, elements } = get();
     const el = buildElement(kind, artboard);
-    set({ elements: [...elements, el] });
+    set({ elements: [...elements, el], selectedId: el.id });
+  },
+
+  selectElement: (id) => set({ selectedId: id }),
+
+  setElementPosition: (id, x, y) => {
+    set({
+      elements: get().elements.map((el) =>
+        el.id === id ? { ...el, x, y } : el,
+      ),
+    });
+  },
+
+  deleteElement: (id) => {
+    const { elements, selectedId } = get();
+    set({
+      elements: elements.filter((el) => el.id !== id),
+      selectedId: selectedId === id ? null : selectedId,
+    });
   },
 }));
 

@@ -1,10 +1,63 @@
-import { ELEMENT_KIND, type CanvasElement } from '../../types';
+import { useRef } from 'react';
+import { useEditor } from '../../store/editorStore';
+import { ELEMENT_KIND, type Id } from '../../types';
+import { RectContent } from './RectContent/RectContent';
+import { CircleContent } from './CircleContent/CircleContent';
+import { TextContent } from './TextContent/TextContent';
 import * as S from './styles';
 
-type Props = { el: CanvasElement };
+type Props = { id: Id };
 
-export function Element({ el }: Props) {
-  const wrapper: React.CSSProperties = {
+type DragStart = {
+  pointerX: number;
+  pointerY: number;
+  elX: number;
+  elY: number;
+};
+
+export function Element({ id }: Props) {
+  // Each element subscribes to its own slice — so a drag on one element
+  // doesn't re-render any of its siblings.
+  const el = useEditor((s) => s.elements.find((e) => e.id === id));
+  const selected = useEditor((s) => s.selectedId === id);
+  const selectElement = useEditor((s) => s.selectElement);
+  const setElementPosition = useEditor((s) => s.setElementPosition);
+  const dragStart = useRef<DragStart | null>(null);
+
+  if (!el) return null;
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+    selectElement(id);
+    dragStart.current = {
+      pointerX: e.clientX,
+      pointerY: e.clientY,
+      elX: el.x,
+      elY: el.y,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!dragStart.current) return;
+    const zoom = useEditor.getState().zoom;
+    const dx = (e.clientX - dragStart.current.pointerX) / zoom;
+    const dy = (e.clientY - dragStart.current.pointerY) / zoom;
+    setElementPosition(id, dragStart.current.elX + dx, dragStart.current.elY + dy);
+  };
+
+  const endDrag = (e: React.PointerEvent) => {
+    if (!dragStart.current) return;
+    dragStart.current = null;
+    try {
+      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+    } catch {
+      // pointer already released
+    }
+  };
+
+  const wrapperStyle: React.CSSProperties = {
     left: el.x,
     top: el.y,
     width: el.width,
@@ -12,42 +65,18 @@ export function Element({ el }: Props) {
     transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
   };
 
-  switch (el.kind) {
-    case ELEMENT_KIND.RECT:
-      return (
-        <S.Wrapper style={wrapper}>
-          <S.Rect style={{ background: el.fill, borderRadius: el.cornerRadius }} />
-        </S.Wrapper>
-      );
-
-    case ELEMENT_KIND.CIRCLE:
-      return (
-        <S.Wrapper style={wrapper}>
-          <S.Circle style={{ background: el.fill }} />
-        </S.Wrapper>
-      );
-
-    case ELEMENT_KIND.TEXT:
-      return (
-        <S.Wrapper style={wrapper}>
-          <S.Text
-            style={{
-              color: el.fill,
-              fontSize: el.fontSize,
-              fontFamily: el.fontFamily,
-              fontWeight: el.fontWeight,
-              justifyContent:
-                el.textAlign === 'center'
-                  ? 'center'
-                  : el.textAlign === 'right'
-                    ? 'flex-end'
-                    : 'flex-start',
-              textAlign: el.textAlign,
-            }}
-          >
-            {el.text}
-          </S.Text>
-        </S.Wrapper>
-      );
-  }
+  return (
+    <S.Wrapper
+      $selected={selected}
+      style={wrapperStyle}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+    >
+      {el.kind === ELEMENT_KIND.RECT && <RectContent el={el} />}
+      {el.kind === ELEMENT_KIND.CIRCLE && <CircleContent el={el} />}
+      {el.kind === ELEMENT_KIND.TEXT && <TextContent el={el} />}
+    </S.Wrapper>
+  );
 }

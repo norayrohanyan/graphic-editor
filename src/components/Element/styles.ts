@@ -1,28 +1,14 @@
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
-export const Wrapper = styled.div`
+export const Wrapper = styled.div<{ $selected: boolean }>`
   position: absolute;
   transform-origin: center center;
-`;
+  cursor: move;
 
-export const Rect = styled.div`
-  width: 100%;
-  height: 100%;
-`;
-
-export const Circle = styled.div`
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-`;
-
-export const Text = styled.div`
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  white-space: pre-wrap;
-  word-break: break-word;
-  user-select: none;
-  line-height: 1.2;
+  ${({ $selected, theme }) =>
+    $selected &&
+    css`
+      outline: 1.5px solid ${theme.colors.accent};
+      outline-offset: 1px;
+    `}
 `;
