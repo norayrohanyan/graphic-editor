@@ -3,8 +3,9 @@ import {
   ELEMENT_KIND,
   type CanvasElement,
   type CircleElement,
-  type ElementKind,
+  type DefaultableElementKind,
   type Id,
+  type ImageElement,
   type RectElement,
   type TextElement,
 } from '../types';
@@ -44,7 +45,8 @@ type EditorState = {
   zoomOut: () => void;
   resetView: () => void;
   zoomAt: (multiplier: number, pivot: Point) => void;
-  addElement: (kind: ElementKind) => void;
+  addElement: (kind: DefaultableElementKind) => void;
+  addImage: (src: string) => void;
   selectElement: (id: Id | null) => void;
   updateElement: (id: Id, patch: ElementPatch) => void;
   deleteElement: (id: Id) => void;
@@ -129,6 +131,39 @@ export const useEditor = create<EditorState>((set, get) => ({
     });
   },
 
+  addImage: (src) => {
+    // Load the image first so we can read natural dimensions and fit the
+    // element into the artboard while preserving aspect ratio.
+    const img = new Image();
+    img.onload = () => {
+      const { artboard, elements } = get();
+      const maxW = artboard.width * 0.7;
+      const maxH = artboard.height * 0.7;
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      const width = img.width * scale;
+      const height = img.height * scale;
+      const el: ImageElement = {
+        id: crypto.randomUUID(),
+        kind: ELEMENT_KIND.IMAGE,
+        x: (artboard.width - width) / 2,
+        y: (artboard.height - height) / 2,
+        width,
+        height,
+        rotation: 0,
+        opacity: 1,
+        hidden: false,
+        locked: false,
+        src,
+      };
+      set({
+        ...maybeSnapshot(get),
+        elements: [...elements, el],
+        selectedId: el.id,
+      });
+    };
+    img.src = src;
+  },
+
   selectElement: (id) => set({ selectedId: id }),
 
   updateElement: (id, patch) => {
@@ -202,7 +237,7 @@ export const useEditor = create<EditorState>((set, get) => ({
 }));
 
 function buildElement(
-  kind: ElementKind,
+  kind: DefaultableElementKind,
   artboard: { width: number; height: number },
 ): CanvasElement {
   const id = crypto.randomUUID();

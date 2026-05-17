@@ -78,5 +78,7 @@ function labelFor(kind: CanvasElement['kind'], text: string | null): string {
       return 'Circle';
     case ELEMENT_KIND.TEXT:
       return text?.split('\n')[0] || 'Text';
+    case ELEMENT_KIND.IMAGE:
+      return 'Image';
   }
 }

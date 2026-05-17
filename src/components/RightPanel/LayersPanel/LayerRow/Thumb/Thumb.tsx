@@ -16,7 +16,8 @@ export function Thumb({ id }: Props) {
         kind: el.kind,
         width: el.width,
         height: el.height,
-        fill: el.fill,
+        fill: el.kind === ELEMENT_KIND.IMAGE ? null : el.fill,
+        src: el.kind === ELEMENT_KIND.IMAGE ? el.src : null,
         cornerRadius: el.kind === ELEMENT_KIND.RECT ? el.cornerRadius : 0,
         fontWeight: el.kind === ELEMENT_KIND.TEXT ? el.fontWeight : 400,
       };
@@ -36,7 +37,7 @@ export function Thumb({ id }: Props) {
           style={{
             width: w,
             height: h,
-            background: visual.fill,
+            background: visual.fill ?? undefined,
             borderRadius: visual.cornerRadius * scale,
           }}
         />
@@ -46,7 +47,7 @@ export function Thumb({ id }: Props) {
           style={{
             width: w,
             height: h,
-            background: visual.fill,
+            background: visual.fill ?? undefined,
             borderRadius: '50%',
           }}
         />
@@ -54,15 +55,22 @@ export function Thumb({ id }: Props) {
       {visual.kind === ELEMENT_KIND.TEXT && (
         <span
           style={{
-            color: visual.fill,
+            color: visual.fill ?? undefined,
             fontWeight: visual.fontWeight,
             fontSize: 11,
             lineHeight: 1,
             letterSpacing: -0.3,
           }}
         >
-          T
+          Aa
         </span>
+      )}
+      {visual.kind === ELEMENT_KIND.IMAGE && visual.src && (
+        <img
+          src={visual.src}
+          alt=""
+          style={{ width: w, height: h, objectFit: 'cover', borderRadius: 2 }}
+        />
       )}
     </S.Box>
   );

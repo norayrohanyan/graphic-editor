@@ -4,9 +4,13 @@ export const ELEMENT_KIND = {
   RECT: 'rect',
   CIRCLE: 'circle',
   TEXT: 'text',
+  IMAGE: 'image',
 } as const;
 
 export type ElementKind = (typeof ELEMENT_KIND)[keyof typeof ELEMENT_KIND];
+// Kinds that can be added with default values via `addElement(kind)`. Images
+// need a `src` and natural dimensions, so they go through a separate flow.
+export type DefaultableElementKind = Exclude<ElementKind, typeof ELEMENT_KIND.IMAGE>;
 
 export type BaseElement = {
   id: Id;
@@ -41,4 +45,9 @@ export type TextElement = BaseElement & {
   textAlign: 'left' | 'center' | 'right';
 };
 
-export type CanvasElement = RectElement | CircleElement | TextElement;
+export type ImageElement = BaseElement & {
+  kind: 'image';
+  src: string; // data URL or object URL
+};
+
+export type CanvasElement = RectElement | CircleElement | TextElement | ImageElement;

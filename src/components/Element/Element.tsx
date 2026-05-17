@@ -5,6 +5,7 @@ import { ELEMENT_KIND, type Id } from '../../types';
 import { RectContent } from './RectContent/RectContent';
 import { CircleContent } from './CircleContent/CircleContent';
 import { TextContent } from './TextContent/TextContent';
+import { ImageContent } from './ImageContent/ImageContent';
 import { Handles } from './Handles/Handles';
 import * as S from './styles';
 
@@ -90,6 +91,7 @@ export function Element({ id }: Props) {
       {el.kind === ELEMENT_KIND.RECT && <RectContent el={el} />}
       {el.kind === ELEMENT_KIND.CIRCLE && <CircleContent el={el} />}
       {el.kind === ELEMENT_KIND.TEXT && <TextContent el={el} />}
+      {el.kind === ELEMENT_KIND.IMAGE && <ImageContent el={el} />}
       {selected && !el.locked && <Handles id={el.id} wrapperRef={wrapperRef} />}
     </S.Wrapper>
   );

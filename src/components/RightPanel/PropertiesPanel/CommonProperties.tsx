@@ -1,5 +1,5 @@
 import { useEditor } from '../../../store/editorStore';
-import type { Id } from '../../../types';
+import { ELEMENT_KIND, type Id } from '../../../types';
 import { NumberField } from './fields/NumberField';
 import { SliderField } from './fields/SliderField';
 import { ColorField } from './fields/ColorField';
@@ -84,7 +84,13 @@ function OpacityControl({ id }: Props) {
 }
 
 function FillControl({ id }: Props) {
-  const value = useEditor((s) => s.elements.find((e) => e.id === id)?.fill ?? '#000000');
+  const value = useEditor((s) => {
+    const el = s.elements.find((e) => e.id === id);
+    if (!el || el.kind === ELEMENT_KIND.IMAGE) return null;
+    return el.fill;
+  });
   const updateElement = useEditor((s) => s.updateElement);
+  // Images don't have a fill — skip the control entirely.
+  if (value === null) return null;
   return <ColorField label="Fill" value={value} onChange={(fill) => updateElement(id, { fill })} />;
 }

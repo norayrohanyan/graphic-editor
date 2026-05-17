@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ShapesPanel } from './panels/ShapesPanel/ShapesPanel';
 import { TextPanel } from './panels/TextPanel/TextPanel';
+import { UploadsPanel } from './panels/UploadsPanel/UploadsPanel';
 import * as S from './styles';
 
 const TOOL = {
@@ -22,7 +23,6 @@ type ToolDef = {
 
 const TemplatesPanel = () => <S.Placeholder>Browse starter templates.</S.Placeholder>;
 const ElementsPanel = () => <S.Placeholder>Drag elements onto the canvas.</S.Placeholder>;
-const UploadsPanel = () => <S.Placeholder>Upload your own images.</S.Placeholder>;
 
 const tools: ToolDef[] = [
   {
