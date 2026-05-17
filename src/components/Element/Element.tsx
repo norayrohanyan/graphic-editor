@@ -4,6 +4,7 @@ import { ELEMENT_KIND, type Id } from '../../types';
 import { RectContent } from './RectContent/RectContent';
 import { CircleContent } from './CircleContent/CircleContent';
 import { TextContent } from './TextContent/TextContent';
+import { Handles } from './Handles/Handles';
 import * as S from './styles';
 
 type Props = { id: Id };
@@ -21,8 +22,9 @@ export function Element({ id }: Props) {
   const el = useEditor((s) => s.elements.find((e) => e.id === id));
   const selected = useEditor((s) => s.selectedId === id);
   const selectElement = useEditor((s) => s.selectElement);
-  const setElementPosition = useEditor((s) => s.setElementPosition);
+  const updateElement = useEditor((s) => s.updateElement);
   const dragStart = useRef<DragStart | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
 
   if (!el) return null;
 
@@ -44,7 +46,10 @@ export function Element({ id }: Props) {
     const zoom = useEditor.getState().zoom;
     const dx = (e.clientX - dragStart.current.pointerX) / zoom;
     const dy = (e.clientY - dragStart.current.pointerY) / zoom;
-    setElementPosition(id, dragStart.current.elX + dx, dragStart.current.elY + dy);
+    updateElement(id, {
+      x: dragStart.current.elX + dx,
+      y: dragStart.current.elY + dy,
+    });
   };
 
   const endDrag = (e: React.PointerEvent) => {
@@ -58,15 +63,16 @@ export function Element({ id }: Props) {
   };
 
   const wrapperStyle: React.CSSProperties = {
-    left: el.x,
-    top: el.y,
     width: el.width,
     height: el.height,
-    transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
+    // Composite-only transform: translate handles position (was top/left),
+    // rotate handles rotation. Both stay on the GPU during drag/rotate.
+    transform: `translate(${el.x}px, ${el.y}px) rotate(${el.rotation}deg)`,
   };
 
   return (
     <S.Wrapper
+      ref={wrapperRef}
       $selected={selected}
       style={wrapperStyle}
       onPointerDown={onPointerDown}
@@ -77,6 +83,7 @@ export function Element({ id }: Props) {
       {el.kind === ELEMENT_KIND.RECT && <RectContent el={el} />}
       {el.kind === ELEMENT_KIND.CIRCLE && <CircleContent el={el} />}
       {el.kind === ELEMENT_KIND.TEXT && <TextContent el={el} />}
+      {selected && <Handles id={el.id} wrapperRef={wrapperRef} />}
     </S.Wrapper>
   );
 }

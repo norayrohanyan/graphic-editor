@@ -1,11 +1,12 @@
 import { create } from 'zustand';
-import { ELEMENT_KIND, type CanvasElement, type ElementKind, type Id } from '../types';
+import { ELEMENT_KIND, type BaseElement, type CanvasElement, type ElementKind, type Id } from '../types';
 
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
 const ZOOM_STEP = 1.2;
 
 type Point = { x: number; y: number };
+type ElementPatch = Partial<Omit<BaseElement, 'id'>>;
 
 type EditorState = {
   zoom: number;
@@ -22,7 +23,7 @@ type EditorState = {
   zoomAt: (multiplier: number, pivot: Point) => void;
   addElement: (kind: ElementKind) => void;
   selectElement: (id: Id | null) => void;
-  setElementPosition: (id: Id, x: number, y: number) => void;
+  updateElement: (id: Id, patch: ElementPatch) => void;
   deleteElement: (id: Id) => void;
 };
 
@@ -73,10 +74,10 @@ export const useEditor = create<EditorState>((set, get) => ({
 
   selectElement: (id) => set({ selectedId: id }),
 
-  setElementPosition: (id, x, y) => {
+  updateElement: (id, patch) => {
     set({
       elements: get().elements.map((el) =>
-        el.id === id ? { ...el, x, y } : el,
+        el.id === id ? { ...el, ...patch } : el,
       ),
     });
   },
