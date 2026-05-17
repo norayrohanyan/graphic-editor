@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useEditor } from '../../store/editorStore';
 import { useDomEvent } from '../../hooks/useDomEvent';
+import { Element } from '../Element/Element';
 import * as S from './styles';
 
 const WHEEL_OPTS: AddEventListenerOptions = { passive: false };
@@ -10,6 +11,7 @@ export function CanvasArea() {
   const zoom = useEditor((s) => s.zoom);
   const pan = useEditor((s) => s.pan);
   const artboard = useEditor((s) => s.artboard);
+  const elements = useEditor((s) => s.elements);
   const setPan = useEditor((s) => s.setPan);
   const zoomIn = useEditor((s) => s.zoomIn);
   const zoomOut = useEditor((s) => s.zoomOut);
@@ -85,7 +87,7 @@ export function CanvasArea() {
   const onPointerDown = (e: React.PointerEvent) => {
     if (!isPanTrigger(e)) return;
     e.preventDefault();
-    (e.target as Element).setPointerCapture(e.pointerId);
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
     setPanning(true);
     panStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
   };
@@ -103,7 +105,7 @@ export function CanvasArea() {
     setPanning(false);
     panStart.current = null;
     try {
-      (e.target as Element).releasePointerCapture(e.pointerId);
+      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
     } catch {
       // pointer may have been released already
     }
@@ -127,7 +129,12 @@ export function CanvasArea() {
           }}
         >
           <S.Artboard style={{ width: artboard.width, height: artboard.height }}>
-            <S.Empty>Your design starts here</S.Empty>
+            {elements.length === 0 && (
+              <S.Empty>Your design starts here</S.Empty>
+            )}
+            {elements.map((el) => (
+              <Element key={el.id} el={el} />
+            ))}
           </S.Artboard>
         </S.TransformLayer>
       </S.Viewport>

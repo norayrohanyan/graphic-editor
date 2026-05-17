@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { ELEMENT_KIND, type CanvasElement, type ElementKind } from '../types';
 
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
@@ -10,6 +11,7 @@ type EditorState = {
   zoom: number;
   pan: Point;
   artboard: { width: number; height: number };
+  elements: CanvasElement[];
 
   setZoom: (zoom: number) => void;
   setPan: (pan: Point) => void;
@@ -17,6 +19,7 @@ type EditorState = {
   zoomOut: () => void;
   resetView: () => void;
   zoomAt: (multiplier: number, pivot: Point) => void;
+  addElement: (kind: ElementKind) => void;
 };
 
 const clamp = (n: number, min: number, max: number) =>
@@ -26,6 +29,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   zoom: 1,
   pan: { x: 0, y: 0 },
   artboard: { width: 800, height: 600 },
+  elements: [],
 
   setZoom: (zoom) => set({ zoom: clamp(zoom, MIN_ZOOM, MAX_ZOOM) }),
   setPan: (pan) => set({ pan }),
@@ -55,7 +59,69 @@ export const useEditor = create<EditorState>((set, get) => ({
       },
     });
   },
+
+  addElement: (kind) => {
+    const { artboard, elements } = get();
+    const el = buildElement(kind, artboard);
+    set({ elements: [...elements, el] });
+  },
 }));
+
+function buildElement(
+  kind: ElementKind,
+  artboard: { width: number; height: number },
+): CanvasElement {
+  const id = crypto.randomUUID();
+  const center = (size: { w: number; h: number }) => ({
+    x: (artboard.width - size.w) / 2,
+    y: (artboard.height - size.h) / 2,
+  });
+
+  switch (kind) {
+    case ELEMENT_KIND.RECT: {
+      const size = { w: 240, h: 160 };
+      return {
+        id,
+        kind: ELEMENT_KIND.RECT,
+        ...center(size),
+        width: size.w,
+        height: size.h,
+        rotation: 0,
+        fill: '#7c3aed',
+        cornerRadius: 0,
+      };
+    }
+    case ELEMENT_KIND.CIRCLE: {
+      const size = { w: 180, h: 180 };
+      return {
+        id,
+        kind: ELEMENT_KIND.CIRCLE,
+        ...center(size),
+        width: size.w,
+        height: size.h,
+        rotation: 0,
+        fill: '#f59e0b',
+      };
+    }
+    case ELEMENT_KIND.TEXT: {
+      const size = { w: 320, h: 56 };
+      return {
+        id,
+        kind: ELEMENT_KIND.TEXT,
+        ...center(size),
+        width: size.w,
+        height: size.h,
+        rotation: 0,
+        text: 'Your text',
+        fontSize: 32,
+        fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        fill: '#1c1c1e',
+        fontWeight: 600,
+        textAlign: 'center',
+      };
+    }
+  }
+}
 
 // Helpers
 function viewportRect(): DOMRect | null {

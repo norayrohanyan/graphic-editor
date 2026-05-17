@@ -1,11 +1,32 @@
 import { useState } from 'react';
+import { ShapesPanel } from './panels/ShapesPanel/ShapesPanel';
+import { TextPanel } from './panels/TextPanel/TextPanel';
 import * as S from './styles';
 
-type Tool = 'templates' | 'elements' | 'text' | 'uploads' | 'shapes';
+const TOOL = {
+  TEMPLATES: 'templates',
+  ELEMENTS: 'elements',
+  TEXT: 'text',
+  SHAPES: 'shapes',
+  UPLOADS: 'uploads',
+} as const;
 
-const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
+type Tool = (typeof TOOL)[keyof typeof TOOL];
+
+type ToolDef = {
+  id: Tool;
+  label: string;
+  icon: React.ReactNode;
+  panel: React.ReactNode;
+};
+
+const TemplatesPanel = () => <S.Placeholder>Browse starter templates.</S.Placeholder>;
+const ElementsPanel = () => <S.Placeholder>Drag elements onto the canvas.</S.Placeholder>;
+const UploadsPanel = () => <S.Placeholder>Upload your own images.</S.Placeholder>;
+
+const tools: ToolDef[] = [
   {
-    id: 'templates',
+    id: TOOL.TEMPLATES,
     label: 'Templates',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -15,9 +36,10 @@ const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
         <rect x="3" y="16" width="7" height="5" rx="1" />
       </svg>
     ),
+    panel: <TemplatesPanel />,
   },
   {
-    id: 'elements',
+    id: TOOL.ELEMENTS,
     label: 'Elements',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -25,9 +47,10 @@ const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
         <path d="M12 3v18M3 12h18" />
       </svg>
     ),
+    panel: <ElementsPanel />,
   },
   {
-    id: 'text',
+    id: TOOL.TEXT,
     label: 'Text',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -36,9 +59,10 @@ const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
         <line x1="12" y1="4" x2="12" y2="20" />
       </svg>
     ),
+    panel: <TextPanel />,
   },
   {
-    id: 'shapes',
+    id: TOOL.SHAPES,
     label: 'Shapes',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -46,9 +70,10 @@ const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
         <circle cx="17" cy="17" r="4" />
       </svg>
     ),
+    panel: <ShapesPanel />,
   },
   {
-    id: 'uploads',
+    id: TOOL.UPLOADS,
     label: 'Uploads',
     icon: (
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -57,19 +82,13 @@ const tools: { id: Tool; label: string; icon: React.ReactNode }[] = [
         <line x1="12" y1="3" x2="12" y2="15" />
       </svg>
     ),
+    panel: <UploadsPanel />,
   },
 ];
 
-const placeholderText: Record<Tool, string> = {
-  templates: 'Browse starter templates.',
-  elements: 'Drag elements onto the canvas.',
-  text: 'Add headings, body text, and more.',
-  shapes: 'Rectangles, circles, lines, and arrows.',
-  uploads: 'Upload your own images.',
-};
-
 export function LeftSidebar() {
-  const [active, setActive] = useState<Tool>('templates');
+  const [active, setActive] = useState<Tool>(TOOL.SHAPES);
+  const activeTool = tools.find((t) => t.id === active);
 
   return (
     <S.Sidebar>
@@ -89,11 +108,9 @@ export function LeftSidebar() {
 
       <S.Panel>
         <S.PanelHeader>
-          <S.PanelTitle>{tools.find((t) => t.id === active)?.label}</S.PanelTitle>
+          <S.PanelTitle>{activeTool?.label}</S.PanelTitle>
         </S.PanelHeader>
-        <S.PanelBody>
-          <S.Placeholder>{placeholderText[active]}</S.Placeholder>
-        </S.PanelBody>
+        <S.PanelBody>{activeTool?.panel}</S.PanelBody>
       </S.Panel>
     </S.Sidebar>
   );
