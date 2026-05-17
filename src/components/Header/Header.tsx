@@ -1,0 +1,42 @@
+import * as S from './styles';
+
+export function Header() {
+  return (
+    <S.Bar>
+      <S.Left>
+        <S.Logo>
+          <S.LogoMark>G</S.LogoMark>
+          <S.LogoText>Graphic Maker</S.LogoText>
+        </S.Logo>
+        <S.FileNameBtn title="Rename">Untitled design</S.FileNameBtn>
+      </S.Left>
+
+      <S.Center>
+        <S.IconBtn title="Undo (⌘Z)" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h11a5 5 0 0 1 0 10h-4" />
+          </svg>
+        </S.IconBtn>
+        <S.IconBtn title="Redo (⌘⇧Z)" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 14l5-5-5-5" />
+            <path d="M20 9H9a5 5 0 0 0 0 10h4" />
+          </svg>
+        </S.IconBtn>
+      </S.Center>
+
+      <S.Right>
+        <S.GhostBtn>Share</S.GhostBtn>
+        <S.PrimaryBtn>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download
+        </S.PrimaryBtn>
+      </S.Right>
+    </S.Bar>
+  );
+}

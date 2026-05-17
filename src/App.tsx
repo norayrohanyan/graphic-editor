@@ -1,11 +1,18 @@
-import styled from 'styled-components';
-
-const Shell = styled.div`
-  height: 100vh;
-  width: 100vw;
-  background: ${({ theme }) => theme.colors.bgApp};
-`;
+import * as S from './styles';
+import { Header } from './components/Header/Header';
+import { LeftSidebar } from './components/LeftSidebar/LeftSidebar';
+import { CanvasArea } from './components/CanvasArea/CanvasArea';
+import { RightPanel } from './components/RightPanel/RightPanel';
 
 export default function App() {
-  return <Shell />;
+  return (
+    <S.AppShell>
+      <Header />
+      <S.Body>
+        <LeftSidebar />
+        <CanvasArea />
+        <RightPanel />
+      </S.Body>
+    </S.AppShell>
+  );
 }
