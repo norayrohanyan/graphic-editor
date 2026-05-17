@@ -1,12 +1,24 @@
 import { create } from 'zustand';
-import { ELEMENT_KIND, type BaseElement, type CanvasElement, type ElementKind, type Id } from '../types';
+import {
+  ELEMENT_KIND,
+  type CanvasElement,
+  type CircleElement,
+  type ElementKind,
+  type Id,
+  type RectElement,
+  type TextElement,
+} from '../types';
 
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 5;
 const ZOOM_STEP = 1.2;
 
 type Point = { x: number; y: number };
-type ElementPatch = Partial<Omit<BaseElement, 'id'>>;
+type ElementPatch = Partial<
+  Omit<RectElement, 'id' | 'kind'> &
+    Omit<CircleElement, 'id' | 'kind'> &
+    Omit<TextElement, 'id' | 'kind'>
+>;
 
 type EditorState = {
   zoom: number;
@@ -111,6 +123,7 @@ function buildElement(
         width: size.w,
         height: size.h,
         rotation: 0,
+        opacity: 1,
         fill: '#7c3aed',
         cornerRadius: 0,
       };
@@ -124,6 +137,7 @@ function buildElement(
         width: size.w,
         height: size.h,
         rotation: 0,
+        opacity: 1,
         fill: '#f59e0b',
       };
     }
@@ -136,6 +150,7 @@ function buildElement(
         width: size.w,
         height: size.h,
         rotation: 0,
+        opacity: 1,
         text: 'Your text',
         fontSize: 32,
         fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',

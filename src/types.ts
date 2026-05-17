@@ -15,6 +15,7 @@ export type BaseElement = {
   width: number;
   height: number;
   rotation: number; // degrees
+  opacity: number; // 0 to 1
 };
 
 export type RectElement = BaseElement & {

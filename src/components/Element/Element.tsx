@@ -65,6 +65,7 @@ export function Element({ id }: Props) {
   const wrapperStyle: React.CSSProperties = {
     width: el.width,
     height: el.height,
+    opacity: el.opacity,
     // Composite-only transform: translate handles position (was top/left),
     // rotate handles rotation. Both stay on the GPU during drag/rotate.
     transform: `translate(${el.x}px, ${el.y}px) rotate(${el.rotation}deg)`,

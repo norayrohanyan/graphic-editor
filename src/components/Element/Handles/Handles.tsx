@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from 'react';
+import { memo, useRef, type RefObject } from 'react';
 import { useEditor } from '../../../store/editorStore';
 import type { Id } from '../../../types';
 import * as S from './styles';
@@ -33,7 +33,9 @@ type RotateStart = {
   startRotation: number;
 };
 
-export function Handles({ id, wrapperRef }: Props) {
+export const Handles = memo(HandlesBase);
+
+function HandlesBase({ id, wrapperRef }: Props) {
   const updateElement = useEditor((s) => s.updateElement);
   const resizeStart = useRef<ResizeStart | null>(null);
   const rotateStart = useRef<RotateStart | null>(null);
