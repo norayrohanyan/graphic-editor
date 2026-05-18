@@ -4,25 +4,9 @@ import { TextPanel } from './panels/TextPanel/TextPanel';
 import { UploadsPanel } from './panels/UploadsPanel/UploadsPanel';
 import { TemplatesPanel } from './panels/TemplatesPanel/TemplatesPanel';
 import { ElementsPanel } from './panels/ElementsPanel/ElementsPanel';
+import { ToolBtn } from './ToolBtn';
+import { TOOL, type Tool, type ToolDef } from './types';
 import * as S from './styles';
-
-const TOOL = {
-  TEMPLATES: 'templates',
-  ELEMENTS: 'elements',
-  TEXT: 'text',
-  SHAPES: 'shapes',
-  UPLOADS: 'uploads',
-} as const;
-
-type Tool = (typeof TOOL)[keyof typeof TOOL];
-
-type ToolDef = {
-  id: Tool;
-  label: string;
-  icon: React.ReactNode;
-  panel: React.ReactNode;
-};
-
 
 const tools: ToolDef[] = [
   {
@@ -94,15 +78,7 @@ export function LeftSidebar() {
     <S.Sidebar>
       <S.Rail>
         {tools.map((t) => (
-          <S.ToolBtn
-            key={t.id}
-            $active={active === t.id}
-            onClick={() => setActive(t.id)}
-            title={t.label}
-          >
-            <S.ToolIcon>{t.icon}</S.ToolIcon>
-            <S.ToolLabel>{t.label}</S.ToolLabel>
-          </S.ToolBtn>
+          <ToolBtn key={t.id} tool={t} active={active === t.id} onActivate={setActive} />
         ))}
       </S.Rail>
 
