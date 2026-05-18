@@ -27,6 +27,7 @@ type ResizeStart = Bounds & {
   pointerX: number;
   pointerY: number;
   dir: ResizeDir;
+  rotation: number;
 };
 
 type RotateStart = {
@@ -63,6 +64,7 @@ function HandlesBase({ id, wrapperRef }: Props) {
       y: el.y,
       width: el.width,
       height: el.height,
+      rotation: el.rotation,
     };
   };
 
@@ -72,7 +74,7 @@ function HandlesBase({ id, wrapperRef }: Props) {
     const zoom = useEditor.getState().zoom;
     const dx = (e.clientX - start.pointerX) / zoom;
     const dy = (e.clientY - start.pointerY) / zoom;
-    updateElement(id, applyResize(start, start.dir, dx, dy, e.shiftKey));
+    updateElement(id, applyResize(start, start.dir, dx, dy, e.shiftKey, start.rotation));
   };
 
   // ── Rotate ───────────────────────────────────────────────────────────────

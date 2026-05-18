@@ -11,12 +11,22 @@ export function applyResize(
   dx: number,
   dy: number,
   shift: boolean,
+  rotationDeg = 0,
 ): Bounds {
-  let { x, y, width, height } = start;
-  if (dir.includes('w')) { x = start.x + dx; width = start.width - dx; }
-  if (dir.includes('e')) { width = start.width + dx; }
-  if (dir.includes('n')) { y = start.y + dy; height = start.height - dy; }
-  if (dir.includes('s')) { height = start.height + dy; }
+  const theta = (rotationDeg * Math.PI) / 180;
+  const cos = Math.cos(theta);
+  const sin = Math.sin(theta);
+  const ldx = dx * cos + dy * sin;
+  const ldy = -dx * sin + dy * cos;
+
+  let lx = 0;
+  let ly = 0;
+  let width = start.width;
+  let height = start.height;
+  if (dir.includes('w')) { lx = ldx; width = start.width - ldx; }
+  if (dir.includes('e')) { width = start.width + ldx; }
+  if (dir.includes('n')) { ly = ldy; height = start.height - ldy; }
+  if (dir.includes('s')) { height = start.height + ldy; }
 
   // Proportional resize on corner handles when Shift is held.
   const isCorner = dir.length === 2;
@@ -24,25 +34,31 @@ export function applyResize(
     const aspect = start.width / start.height;
     if (Math.abs(width - start.width) > Math.abs(height - start.height)) {
       const newHeight = width / aspect;
-      if (dir.includes('n')) y = start.y + (start.height - newHeight);
+      if (dir.includes('n')) ly = start.height - newHeight;
       height = newHeight;
     } else {
       const newWidth = height * aspect;
-      if (dir.includes('w')) x = start.x + (start.width - newWidth);
+      if (dir.includes('w')) lx = start.width - newWidth;
       width = newWidth;
     }
   }
 
   if (width < MIN_SIZE) {
-    if (dir.includes('w')) x = start.x + start.width - MIN_SIZE;
+    if (dir.includes('w')) lx = start.width - MIN_SIZE;
     width = MIN_SIZE;
   }
   if (height < MIN_SIZE) {
-    if (dir.includes('n')) y = start.y + start.height - MIN_SIZE;
+    if (dir.includes('n')) ly = start.height - MIN_SIZE;
     height = MIN_SIZE;
   }
 
-  return { x, y, width, height };
+  const localCenterDx = lx + width / 2 - start.width / 2;
+  const localCenterDy = ly + height / 2 - start.height / 2;
+  const screenCenterDx = localCenterDx * cos - localCenterDy * sin;
+  const screenCenterDy = localCenterDx * sin + localCenterDy * cos;
+  const newCx = start.x + start.width / 2 + screenCenterDx;
+  const newCy = start.y + start.height / 2 + screenCenterDy;
+  return { x: newCx - width / 2, y: newCy - height / 2, width, height };
 }
 
 export function endDrag<T>(ref: RefObject<T | null>, e: React.PointerEvent) {
