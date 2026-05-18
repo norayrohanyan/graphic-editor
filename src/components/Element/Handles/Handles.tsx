@@ -3,7 +3,8 @@ import { useEditor } from '../../../store/editorStore';
 import { tx } from '../../../store/transactions';
 import type { Id } from '../../../types';
 import * as S from './styles';
-import { applyResize, endDrag, rad2deg, type Bounds, type ResizeDir } from './utils';
+import { rad2deg } from '../../../lib/geometry';
+import { applyResize, endDrag, type Bounds, type ResizeDir } from './utils';
 
 type Props = {
   id: Id;
